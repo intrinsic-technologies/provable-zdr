@@ -1,0 +1,53 @@
+name: Proofs
+
+# Build the proofs with Lean alone and check the two gate theorems:
+# the axioms they use, their statements, and a replay by Lean's kernel.
+on:
+  push:
+    branches: ['release/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per commit: a later push does not cancel the run of an earlier commit.
+concurrency:
+  group: proofs-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  proofs:
+    name: Build and check the proofs
+    # 64 CPUs, at least 256 GB of memory, 400 GB of disk, on demand: the label of a self-hosted runner
+    # (RunsOn). A GitHub-hosted runner cannot run this job. Without such a runner the job waits in the
+    # queue; run proofs/build.sh and proofs/check-statements.sh on your own machine instead.
+    runs-on:
+      - runs-on=${{ github.run_id }}-${{ github.run_attempt }}-proofs/cpu=64/ram=256+512/family=m7a+m7i+r7a+r7i/image=ubuntu24-full-x64/volume=400gb/spot=false
+    # The build takes hours on 64 CPUs, and Lean's kernel replays the export on one thread.
+    timeout-minutes: 2880
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Lean
+        uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596 # v1.6.0
+        with:
+          lake-package-directory: proofs
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+
+      - name: Build the proofs and check the axioms
+        working-directory: proofs
+        run: ./build.sh --threads 30
+
+      - name: Check the statements and replay the proofs with Lean's kernel
+        working-directory: proofs
+        run: ./check-statements.sh --threads 30
+
+      - name: Require that the build changed no tracked file
+        run: test -z "$(git status --porcelain)"
+

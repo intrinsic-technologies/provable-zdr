@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ProvableZdr.GateChallenge",
+  "solution_module": "ProvableZdr.GateSolution",
+  "theorem_names": [
+    "ProvableZdr.Gate.Proof.ZdrInstance.zdr",
+    "ProvableZdr.Gate.Proof.FaithfulInstance.faithful"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

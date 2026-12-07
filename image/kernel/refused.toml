@@ -1,0 +1,18 @@
+# Options the design asks for that Linux 6.18.57's Kconfig does not allow on this configuration.
+# check-config.py verifies each one is still refused (so this list cannot go stale) and that none
+# of them is also in the fragment.
+
+[[refused]]
+symbol = "CONFIG_PERF_EVENTS"
+want = "n"
+reason = """arch/x86/Kconfig:316 has an unconditional `select PERF_EVENTS` under `config X86`, so
+perf events cannot be compiled out on x86 in 6.18.57. Compensating facts: perf_event_open stays
+behind kernel.perf_event_paranoid (default 2), lockdown=confidentiality denies LOCKDOWN_PERF
+(kernel-address reads by perf), and the gateway seccomp filters must not allow perf_event_open;
+the engine's proved trace has no such syscall."""
+
+[[refused]]
+symbol = "CONFIG_MITIGATION_VMSCAPE"
+want = "y"
+reason = """arch/x86/Kconfig:2709-2711: `depends on KVM`. VMSCAPE protects a KVM *host* from its
+guests; the enclave kernel is a guest and has KVM=n, so the option is not offered."""

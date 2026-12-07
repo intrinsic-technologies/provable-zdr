@@ -1,0 +1,103 @@
+import ProvableZdr.Llama2c.ChatLoop.Prompt.GuideRead
+import ProvableZdr.Llama2c.ChatLoop.Prompt.LineBytes
+import ProvableZdr.Llama2c.Img.Evals136
+import ProvableZdr.Llama2c.Img.Evals138
+
+namespace ProvableZdr.Llama2c.ChatLoop.Guide.Strip
+open X86 X86.Machine X86.UserProcess X86Proofs X86Proofs.CFG X86Proofs.Lift X86Proofs.VM
+open LinuxUser LinuxUserProofs LinuxUserProofs.VM Img.Fn.chat
+open ForwardSite (lookup)
+open Prompt (Line)
+set_option maxRecDepth 16000
+
+inductive Phase | length | last | store | next
+
+def label : Site → Phase → Nat
+  | .system,.length => 91 | .system,.last => 92 | .system,.store => 93 | .system,.next => 5
+  | .first,.length => 111 | .first,.last => 112 | .first,.store => 113 | .first,.next => 7
+  | .again,.length => 29 | .again,.last => 81 | .again,.store => 82 | .again,.next => 30
+noncomputable def codeAt : Site → Phase → Placement → Body KernelData
+  | .system,.length => b91 | .system,.last => b92 | .system,.store => b93 | .system,.next => b5
+  | .first,.length => b111 | .first,.last => b112 | .first,.store => b113 | .first,.next => b7
+  | .again,.length => b29 | .again,.last => b81 | .again,.store => b82 | .again,.next => b30
+noncomputable def block (s : Site) (ph : Phase) (v : Regs) (m : KernelData) (st : List (Frame KernelData)) : Thread KernelData :=
+  ⟨"chat",label s ph,0,⟨v,codeAt s ph Img.place_chat,m⟩,st⟩
+def base (s : Site) (v : Regs) := if s=.first then word v 14 else word v 3
+
+private theorem testLength (s : Site) (v : Regs) (m : KernelData) (st : List (Frame KernelData)) (nz : word v 0≠0) :
+    ∃ w, StepsLe Img.image 2 (block s .length v m st) (block s .last w m st) ∧
+      Keep v w ∧ w[22]=v[22] ∧ word w 0=word v 0 := by
+  have test : (testFlags (v[0].get 64 &&& v[0].get 64)).ZF.getD false=false := by
+    change ((word v 0 &&& word v 0)==0)=false
+    rw [BitVec.and_self,beq_eq_false_iff_ne]; exact nz
+  have step : ∃ w, (block s .length v m st).blockStep Img.image=.next (block s .last w m st) ∧
+      Keep v w ∧ w[22]=v[22] ∧ word w 0=word v 0 := by
+    cases s <;> simp only [block,label,codeAt,Thread.blockStep_enter lookup]
+    all_goals first | rw [b91_eval] | rw [b111_eval] | rw [b29_eval]
+    all_goals
+      simp only [test,Bool.false_eq_true,Bool.not_false,↓reduceIte,Thread.transfer_jump_local,
+        Thread.enter_of_func lookup,ir,Table.reduceGet?,Option.map_some,Thread.Outcome.ofOption_some]
+      exact ⟨_,rfl,⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩,rfl,rfl⟩
+  obtain ⟨w,go,keep,df,len⟩ := step
+  exact ⟨w,StepsLe.blockAt lookup go (by cases s <;> decide),keep,df,len⟩
+
+private theorem testLF (s : Site) (v : Regs) (m : KernelData) (st : List (Frame KernelData)) (p : BitVec 64)
+    (addr : base s v + word v 0 - 1=p) (read : Readable m p 1) (lf : memLoad m p 8=10) :
+    ∃ w, StepsLe Img.image 3 (block s .last v m st) (block s .store w m st) ∧
+      Keep v w ∧ w[22]=v[22] ∧ word w 0=p := by
+  have step : ∃ w, (block s .last v m st).blockStep Img.image=.next (block s .store w m st) ∧
+      Keep v w ∧ w[22]=v[22] ∧ word w 0=p := by
+    cases s <;> simp only [block,label,codeAt,Thread.blockStep_enter lookup]
+    all_goals first | rw [b92_eval] | rw [b112_eval] | rw [b81_eval]
+    case' system => change v[3].get 64+v[0].get 64-1=p at addr
+    case' first => change v[14].get 64+v[0].get 64-1=p at addr
+    case' again => change v[3].get 64+v[0].get 64-1=p at addr
+    all_goals
+      rw [addr,ite_eq_left read,lf]
+      change ∃ w, Thread.transfer _ _ _ _ (.jump _)=_ ∧ _
+      simp only [Thread.transfer_jump_local,Thread.enter_of_func lookup,ir,Table.reduceGet?,Option.map_some,Thread.Outcome.ofOption_some]
+      exact ⟨_,rfl,⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩,rfl,rfl⟩
+  obtain ⟨w,go,keep,df,ptr⟩ := step
+  exact ⟨w,StepsLe.blockAt lookup go (by cases s <;> decide),keep,df,ptr⟩
+
+private theorem writeNul (s : Site) (v : Regs) (m : KernelData) (st : List (Frame KernelData)) (p : BitVec 64)
+    (ax : word v 0=p) (write : Writable Img.code m p 1) :
+    ∃ w, StepsLe Img.image 2 (block s .store v m st) (block s .next w (memStore m p (0 : BitVec 8)) st) ∧
+      Keep v w ∧ w[22]=v[22] := by
+  have ax' : v[0].get 64=p := ax
+  have wr : Writable Img.image.code m p 1 := write
+  have step : ∃ w, (block s .store v m st).blockStep Img.image=.next (block s .next w (memStore m p (0 : BitVec 8)) st) ∧
+      Keep v w ∧ w[22]=v[22] := by
+    cases s <;> simp only [block,label,codeAt,Thread.blockStep_enter lookup]
+    all_goals first | rw [b93_eval] | rw [b113_eval] | rw [b82_eval]
+    all_goals
+      simp only [ax',ite_eq_left wr,Thread.transfer_jump_local,Thread.enter_of_func lookup,ir,
+        Table.reduceGet?,Option.map_some,Thread.Outcome.ofOption_some]
+      exact ⟨_,rfl,⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩,rfl⟩
+  obtain ⟨w,go,keep,df⟩ := step
+  exact ⟨w,StepsLe.blockAt lookup go (by cases s <;> decide),keep,df⟩
+
+/-- From the actual strlen return block to the next chat phase, strip exactly
+    the terminating LF. This also covers an empty prompt and a 510-byte body. -/
+theorem run (s : Site) (v : Regs) (m : KernelData) (st : List (Frame KernelData))
+    {p body} (line : Line m p body) (ptr : base s v=p) (len : word v 0=BitVec.ofNat 64 (body.length+1)) :
+    ∃ w, StepsLe Img.image 7 (block s .length v m st) (block s .next w (Line.stripped m p body) st) ∧
+      Keep v w ∧ w[22]=v[22] ∧ CString (Line.stripped m p body) p body := by
+  have cap : body.length≤510 := line.ok.1
+  have nz : word v 0≠0 := by
+    rw [len]
+    intro zero
+    have nat : (BitVec.ofNat 64 (body.length+1)).toNat=0 := congrArg BitVec.toNat zero
+    rw [BitVec.toNat_ofNat,Nat.mod_eq_of_lt (show body.length+1<2^64 by omega)] at nat
+    omega
+  obtain ⟨u,one,k,d,ax⟩ := testLength s v m st nz
+  have bp : base s u=base s v := by
+    cases s with
+    | system | again => exact congrArg (Value.get 64) k.1
+    | first => exact congrArg (Value.get 64) k.2.2.2.2.2.1
+  have end_ : base s u+word u 0-1=p+BitVec.ofNat 64 body.length := by rw [bp,ptr,ax,len,BitVec.ofNat_add]; bv_omega
+  obtain ⟨x,two,g,e,atEnd⟩ := testLF s u m st _ end_ (line.room.readAt body.length 1 (by omega) (by decide)) line.newline
+  obtain ⟨w,three,h,f⟩ := writeNul s x m st _ atEnd (line.room.writeAt body.length 1 (by omega) (by decide))
+  exact ⟨w,(one.trans two).trans three,(k.trans g).trans h,f.trans (e.trans d),line.afterStrip.1⟩
+
+end ProvableZdr.Llama2c.ChatLoop.Guide.Strip

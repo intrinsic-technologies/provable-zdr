@@ -1,0 +1,8 @@
+# Build output and logs of build.sh and check-statements.sh.
+/.lake/
+/build-logs/
+# Copied in from check/ while check-statements.sh runs.
+/ProvableZdr/GateChallenge.lean
+/ProvableZdr/GateSolution.lean
+/ProvableZdr/GateChallengeSwapped.lean
+/ProvableZdr/GateControlAxiom.lean

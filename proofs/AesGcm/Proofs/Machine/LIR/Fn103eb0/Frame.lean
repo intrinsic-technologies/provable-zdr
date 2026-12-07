@@ -1,0 +1,32 @@
+import AesGcm.Proofs.Machine.Instructions.Memory16
+import AesGcm.Proofs.Machine.Instructions.HighByteStore
+import AesGcm.Proofs.Machine.LIR.Program
+import AesGcm.Proofs.CFG.Refine.Contract
+
+namespace AesGcm.Proofs.Machine.LIR
+
+open AesGcm.Proofs.Machine.Instructions
+open X86 X86.Machine X86.UserProcess AesGcm.CFG AesGcm.CFG.CFG AesGcm.CFG.Lift _root_.X86Proofs
+
+namespace Fn103eb0
+
+def frameInfo : Refine.FrameInfo where
+  entry := 0x30003eb0
+  frameBytes := 0x0
+  stackBytes := some 0x0
+  slots := []
+  preserved := [3, 5, 12, 13, 14, 15]
+  fpPreserved := [39, 50, 51]
+  clobbers := [0, 1, 2, 6, 7, 8]
+  callSlots := []
+
+section Contract
+
+variable {UOp : Nat → Type} {ULabel UValue UStore : Type} {usig : ULabel → Nat} {results : Nat}
+  {P : Program UOp ULabel usig results} {D : Dialect UOp UValue UStore} {Ctx : Type}
+
+end Contract
+
+end Fn103eb0
+
+end AesGcm.Proofs.Machine.LIR

@@ -1,0 +1,14 @@
+{
+  "what": "Real AWS Nitro Enclaves attestation documents (COSE_Sign1, signed by the AWS Nitro PKI under Root-G1). The evervault-* files were published as test data by evervault/attestation-doc-validation (Apache License 2.0, copy of its LICENSE alongside); zdr-gate-m7a-2026-12-01.cose is our own (see captured). Used only to check the verifier's COSE, schema and X.509 path rules against genuine AWS output, at each document's own timestamp (the leaf certificates have expired). The evervault-* files are not session documents of the gate, and the client never accepts them. zdr-gate-m7a-2026-12-01.cose is an archived session document of our gate on AWS; client/tests/real_aws.rs also runs the client's acceptance check (gate_key) on it, at its own timestamp.",
+  "repository": "https://github.com/evervault/attestation-doc-validation",
+  "commit": "a296a77c2b23fef8214131287423fe47c755eb3c",
+  "fetched": "2026-11-25",
+  "files": [
+    {"file": "evervault-beta-valid.cose", "source_path": "test-data/beta/valid-attestation-doc-bytes", "git_blob_sha1": "6322c82e9b4f3ac6c72aa27bc0708d044fd1a423", "sha256": "a72552688ab6de06b9039ebda2bd5ae9285860ec886f841da94351681dfb3eb6"},
+    {"file": "evervault-beta-debug-mode.cose", "source_path": "test-data/beta/debug-mode-attestation-doc-bytes", "git_blob_sha1": "43e83077960caf56afa92962a1aaa6dfd07626b2", "sha256": "46591b92f9abefaace22a6d7ea4ca9c7007dfdbe788fbe8634b230ec2043a789"},
+    {"file": "evervault-ga-valid.cose", "source_path": "test-data/valid-attestation-doc-base64 (base64-decoded here)", "git_blob_sha1": "66b07cef082356a55d3a98e166c800c04351efc9", "sha256_of_base64_file": "11530bdf00175736288bd47530c9b51a247d80b4f67ffd41353cb06d33342d58"}
+  ],
+  "captured": {"file": "zdr-gate-m7a-2026-12-01.cose", "sha256": "1b0b821e1d294ebf682f11a3ca64435746738a19efad23519ed7d5831b5312e1", "how": "First AWS run of the gate flow, 2026-12-01: response body of POST /v3/session (a random 32-byte challenge, which the NSM returns as the nonce) from the release gate image with the Nitro virtio_mmio entries (PCR0 = PCR1 = 8f84fbad...3443, not debug mode), on m7a.2xlarge i-0c39d5ac5883af5ef, us-east-1d, nitro-cli 1.5.3, host kernel 6.18.62-127.181.amzn2023", "nonce_hex": "e57c6114b34625b1874116a66fb2a691a748695cfd8eb801f3857a373673252f", "note": "its payload map has an indefinite length (0xbf ... 0xff), unlike the evervault documents"},
+  "hash_check": "git blob SHA-1 of each downloaded file recomputed with `git hash-object` and equal to the blob SHA in the repository tree published by the GitHub API at that commit",
+  "license_file": {"file": "LICENSE-evervault-attestation-doc-validation", "git_blob_sha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"}
+}

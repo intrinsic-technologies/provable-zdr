@@ -1,0 +1,61 @@
+import ProvableZdr.Llama2c.Musl.Stdio.FtellEntry
+import ProvableZdr.Llama2c.Musl.Stdio.FflushReturn
+
+namespace ProvableZdr.Llama2c.Musl.Stdio.Ftell.Public
+open X86 X86.Machine X86Proofs X86Proofs.CFG X86Proofs.Lift X86Proofs.VM
+open LinuxUser LinuxUserProofs LinuxUserProofs.VM Img StackWords
+
+set_option maxRecDepth 8192 in
+theorem lookup : image.func "ftell"=some (Fn.ftell.ir place_ftell) :=
+  Image.ofList_func (code:=code) namesNodup (e:=⟨Fn.ftell.fn,place_ftell⟩)
+    (i:=entries.findIdx (fun e => e.fn.name=="ftell")) rfl
+
+noncomputable abbrev block (i : Nat) (body : Placement → Body KernelData) (v : Regs) (m : KernelData)
+    (s : List (Frame KernelData)) : Thread KernelData := ⟨"ftell",i,0,⟨v,body place_ftell,m⟩,s⟩
+
+structure Tail (c inner : Call) : Prop where
+  memory : inner.mem=Fflush.pushed c
+  stack : inner.rsp=c.rsp
+  file : fp inner=fp c
+  saved : CalleeSavedKept c.args inner.args
+
+set_option maxHeartbeats 800000 in
+theorem enter {c} (h : Fflush.Entry c) (ret : c.Returnable) (s : List (Frame KernelData)) :
+    ∃ t inner, Thread.enterFn image "ftell" c.args c.mem s=some t ∧ Tail c inner ∧
+      ∀ u, Thread.enterFn image "__ftello_unlocked" inner.args inner.mem s=some u → StepsLe image 11 t u := by
+  have start : Thread.enterFn image "ftell" c.args c.mem s=some (block 0 Fn.ftell.b0 c.args c.mem s) := by
+    rw [Thread.enterFn_of_func lookup]; rfl
+  have lock := (Fflush.pushedField h 140 32 (by decide) (by decide)).trans h.unlocked
+  have locked : memLoad (memStore (memStore (memStore c.mem (Value.get 64 c.args[4]-8) (Value.get 64 c.args[12]))
+      (Value.get 64 c.args[4]-16) (Value.get 64 c.args[5])) (Value.get 64 c.args[4]-24) (Value.get 64 c.args[3]))
+      (Value.get 64 c.args[7]+140) 32= -1 := lock
+  have first : ∃ w, (block 0 Fn.ftell.b0 c.args c.mem s).blockStep image=.next (block 1 Fn.ftell.b1 w (Fflush.pushed c) s) ∧
+      Fflush.Kept c w ∧ word w 7=fp c := by
+    rw [Thread.blockStep_enter lookup,Fn.ftell.b0_eval]
+    dsimp only
+    simp only [image_code,writable_memStore_iff,readable_memStore_iff]
+    erw [ite_eq_left (h.room.write 1 (by decide)),ite_eq_left (h.room.write 2 (by decide)),ite_eq_left (h.room.write 3 (by decide)),
+      ite_eq_left (h.file.readAt 140 4 (by decide) (by decide))]
+    rw [locked]
+    change ∃ w, Thread.transfer _ _ _ _ (.jump _)=_ ∧ _
+    simp only [Thread.transfer_jump_local,Thread.enter_of_func lookup,Fn.ftell.ir,Table.reduceGet?,Option.map_some,Thread.Outcome.ofOption_some]
+    exact ⟨_,rfl,⟨rfl,rfl,rfl,rfl,rfl⟩,rfl⟩
+  obtain ⟨v,step,r,ptr⟩ := first
+  have e := Fflush.ExitFrame.pushed h ret
+  have a3 : Value.get 64 v[4]=slot c (3 : Fflush.Slot) := r.sp
+  have a2 : Value.get 64 v[4]+8=slot c (2 : Fflush.Slot) := by rw [a3]; unfold slot; dsimp; bv_omega
+  have a1 : Value.get 64 v[4]+16=slot c (1 : Fflush.Slot) := by rw [a3]; unfold slot; dsimp; bv_omega
+  have stack : ∃ inner, Tail c inner ∧ (block 1 Fn.ftell.b1 v (Fflush.pushed c) s).blockStep image=
+      .ofOption (Thread.enterFn image "__ftello_unlocked" inner.args inner.mem s) := by
+    rw [Thread.blockStep_enter lookup,Fn.ftell.b1_eval,a2,a1]
+    simp only [a3,e.read 3 (by decide),e.read 2 (by decide),e.read 1 (by decide),↓reduceIte,Thread.transfer_jump_fn]
+    refine ⟨⟨_,Fflush.pushed c⟩,?_,rfl⟩
+    refine ⟨rfl,?_,ptr,⟨e.saved 3 (by decide),e.saved 2 (by decide),e.saved 1 (by decide),r.r13,r.r14,r.r15,r.ctrl⟩⟩
+    change slot c (3 : Fflush.Slot)+24=c.rsp; unfold slot; dsimp; bv_omega
+  obtain ⟨inner,child,go⟩ := stack
+  refine ⟨_,inner,start,child,?_⟩
+  intro u entered; rw [entered] at go
+  exact (StepsLe.blockAt lookup step (by decide : max 1 (Fn.ftell.counts 0).length≤7)).trans
+    (StepsLe.blockAt lookup go (by decide : max 1 (Fn.ftell.counts 1).length≤4))
+
+end ProvableZdr.Llama2c.Musl.Stdio.Ftell.Public

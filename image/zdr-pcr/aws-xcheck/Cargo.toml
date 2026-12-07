@@ -1,0 +1,13 @@
+[package]
+name = "zdr-pcr-aws-xcheck"
+version = "0.1.0"
+edition = "2021"
+description = "Cross-check for zdr-pcr: PCR0/1/2 of an EIF as computed by aws-nitro-enclaves-image-format itself"
+publish = false
+
+[dependencies]
+# Pinned to the same commit as eif_build (PINS.toml [enclave]); KMS signing support not needed.
+aws-nitro-enclaves-image-format = { git = "https://github.com/aws/aws-nitro-enclaves-image-format.git", rev = "5bf1c75115160429a9e1a7575336f77e5808c79a", default-features = false }
+serde_json = "1"
+
+[workspace]

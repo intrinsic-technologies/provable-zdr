@@ -1,0 +1,15 @@
+[package]
+name = "nsm-cbor"
+description = "Fixed-shape CBOR encoder and bounded decoder for the Nitro Secure Module request/response protocol"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# Vec<u8> as an encoder sink (used by zdr-wire for the manifest, events and ATTEST_RESP).
+alloc = []
+
+[dependencies]

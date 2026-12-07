@@ -1,0 +1,20 @@
+[package]
+name = "zdr-gate"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+test-hooks = []
+qemu-short = []
+
+[dependencies]
+zdr-gate-crypto = { path = "../zdr-gate-crypto" }
+nsm-cbor = { path = "../nsm-cbor" }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true

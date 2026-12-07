@@ -1,0 +1,1 @@
+no5lvl vdso=0 vsyscall=none nopku mitigations=auto spectre_v2=on spec_rstack_overflow=ibpb retbleed=ibpb tsa=on split_lock_detect=off isolcpus=1 nohz_full=1 idle=poll random.trust_cpu=off lockdown=confidentiality init_on_alloc=1 init_on_free=1 printk.devkmsg=off quiet loglevel=0 initramfs_options=size=7G,mode=0755

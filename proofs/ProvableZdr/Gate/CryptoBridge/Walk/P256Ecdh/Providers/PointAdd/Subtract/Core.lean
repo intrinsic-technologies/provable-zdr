@@ -1,0 +1,105 @@
+import ProvableZdr.Gate.CryptoBridge.Walk.FieldAdditionSteps
+
+namespace ProvableZdr.Gate.CryptoBridge.P256Body.PointAdd
+open Proof Proof.Crypto Spec Spec.Gate X86 X86.Machine X86.UserProcess X86Proofs
+attribute [local instance] bodyBindings
+
+local macro "sub_keep" : tactic => `(tactic|
+  exact ⟨_,rfl,fun _ => ⟨of_decide_eq_true rfl,of_decide_eq_true rfl⟩⟩)
+local macro "sub_gpr" : tactic => `(tactic| first
+  | exact FieldAddStep.reg (act := .keep) (by check_register_row) (fun _ h => h)
+  | apply FieldAddStep.reg (act := .write fieldCarry) _ (fun _ h => h)
+    apply RegisterEffect.register rfl rfl (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) _ (fun _ => rfl) rfl
+    intro r
+    exact ⟨_,rfl,by intro f h; change f = .CF at h; subst f; rfl⟩)
+
+/-- The subtraction and modular correction from the first difference through the four output stores. -/
+theorem fieldSubtractCore : FieldAddBlock 77 0x113f48 0x11404c := by
+  apply FieldAddBlock.cons (middle := 0x113f4b) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f4e) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f51) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f54) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f57) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f5a) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f5e) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f62) (FieldAddStep.save (src := 9) (ScalarStore.register rfl ⟨rfl,rfl,rfl,rfl⟩ (by decide) rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f65) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f68) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f6a) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f6e) (FieldAddStep.sub (dst := 2) (ArithmeticLoad.register rfl rfl rfl rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f71) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f74) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f78) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f7b) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f7e) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f81) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f84) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f87) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f8a) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f8d) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f91) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f95) (FieldAddStep.save (src := 8) (ScalarStore.register rfl ⟨rfl,rfl,rfl,rfl⟩ (by decide) rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f98) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f9b) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113f9f) (FieldAddStep.sub (dst := 8) (ArithmeticLoad.register rfl rfl rfl rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fa2) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fa5) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fa9) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fac) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113faf) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fb2) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fb5) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fb8) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fbb) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fbe) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fc2) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fc6) (FieldAddStep.save (src := 10) (ScalarStore.register rfl ⟨rfl,rfl,rfl,rfl⟩ (by decide) rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fc9) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fcc) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fd0) (FieldAddStep.sub (dst := 10) (ArithmeticLoad.register rfl rfl rfl rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fd3) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fd6) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fda) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fdd) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fe0) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fe3) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fe6) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fe9) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fec) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113fef) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113ff3) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113ff7) (FieldAddStep.save (src := 1) (ScalarStore.register rfl ⟨rfl,rfl,rfl,rfl⟩ (by decide) rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113ffa) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x113ffe) (FieldAddStep.sub (dst := 9) (ArithmeticLoad.register rfl rfl rfl rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114002) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114006) (FieldAddStep.save (src := 9) (ScalarStore.register rfl ⟨rfl,rfl,rfl,rfl⟩ (by decide) rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x11400a) (FieldAddStep.load (dst := 1) (ScalarLoad.register rfl ⟨rfl,rfl,rfl,rfl⟩ rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x11400d) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114010) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114013) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114016) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114019) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x11401c) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114020) (FieldAddStep.carry (act := .keep) (setccR8Effect 0x11401c 4 11)
+      (StackRow.register rfl rfl rfl) (fun _ h => h) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x11402a) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x11402d) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114030) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114034) (FieldAddStep.carry (act := (.write fieldCarry)) (adcR64Imm8Effect 0x114030 9 0x0)
+      (StackRow.register rfl rfl rfl) (fun _ h => h) (fun _ _ => rfl) (fun _ _ => ⟨_,rfl,by intro f h; change f = .CF at h; subst f; rfl⟩) (fun _ _ => rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114037) (FieldAddStep.carry (act := (.write fieldCarry)) (adcR64R64Effect 0x114034 11 8)
+      (StackRow.register rfl rfl rfl) (fun _ h => h) (fun _ _ => rfl) (fun _ _ => ⟨_,rfl,by intro f h; change f = .CF at h; subst f; rfl⟩) (fun _ _ => rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x11403a) (by sub_gpr) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x11403d) (FieldAddStep.carry (act := (.write fieldCarry)) (adcR64R64Effect 0x11403a 2 10)
+      (StackRow.register rfl rfl rfl) (fun _ h => h) (fun _ _ => rfl) (fun _ _ => ⟨_,rfl,by intro f h; change f = .CF at h; subst f; rfl⟩) (fun _ _ => rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114040) (FieldAddStep.output ⟨0x11403d,3,.base 7 .none,64,.move (.reg 6)⟩
+      (ScalarStore.register rfl ⟨rfl,rfl,rfl,rfl⟩ (by decide) rfl) rfl rfl 0 (by decide) (fun _ => rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114044) (FieldAddStep.output ⟨0x114040,4,.base 7 (.d8 8),64,.move (.reg 9)⟩
+      (ScalarStore.register rfl ⟨rfl,rfl,rfl,rfl⟩ (by decide) rfl) rfl rfl 8 (by decide) (fun _ => rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x114048) (FieldAddStep.output ⟨0x114044,4,.base 7 (.d8 16),64,.move (.reg 11)⟩
+      (ScalarStore.register rfl ⟨rfl,rfl,rfl,rfl⟩ (by decide) rfl) rfl rfl 16 (by decide) (fun _ => rfl)) (by sub_keep)
+  apply FieldAddBlock.cons (middle := 0x11404c) (FieldAddStep.output ⟨0x114048,4,.base 7 (.d8 24),64,.move (.reg 2)⟩
+      (ScalarStore.register rfl ⟨rfl,rfl,rfl,rfl⟩ (by decide) rfl) rfl rfl 24 (by decide) (fun _ => rfl)) (by sub_keep)
+  exact .done
+
+end ProvableZdr.Gate.CryptoBridge.P256Body.PointAdd

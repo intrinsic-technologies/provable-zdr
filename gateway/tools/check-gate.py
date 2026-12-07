@@ -1,0 +1,1 @@
+../crates/zdr-gate-crypto/tools/check-gate.py

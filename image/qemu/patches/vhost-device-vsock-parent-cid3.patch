@@ -1,0 +1,20 @@
+--- a/vhost-device-vsock/src/vhu_vsock.rs
++++ b/vhost-device-vsock/src/vhu_vsock.rs
+@@ -43,8 +43,15 @@
+ /// Notification coming from the sibling VM.
+ pub(crate) const SIBLING_VM_EVENT: u16 = BACKEND_EVENT + 1;
+ 
+-/// CID of the host
+-pub(crate) const VSOCK_HOST_CID: u64 = 2;
++/// CID of the host.
++///
++/// provable-zdr local patch: the host side stands in for the AWS Nitro
++/// parent instance, which an enclave always reaches at CID 3 (not the usual
++/// VMADDR_CID_HOST = 2). With this value, guest connections to CID 3 are
++/// proxied to the host unix sockets (`<uds_path>_<port>`), replies carry
++/// src_cid 3, and host-initiated connections reach the guest from CID 3.
++/// Guest packets addressed to CID 2 are dropped, as on Nitro.
++pub(crate) const VSOCK_HOST_CID: u64 = 3;
+ 
+ /// Connection oriented packet
+ pub(crate) const VSOCK_TYPE_STREAM: u16 = 1;

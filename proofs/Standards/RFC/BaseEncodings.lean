@@ -1,0 +1,2 @@
+-- Source: https://www.rfc-editor.org/rfc/rfc4648.html. Vendored; see gateway/crypto/.
+-- Licence: RFC 4648 is subject to IETF Trust Legal Provisions (code components under the Revised BSD License); the vendored copy carries no separate licence file.

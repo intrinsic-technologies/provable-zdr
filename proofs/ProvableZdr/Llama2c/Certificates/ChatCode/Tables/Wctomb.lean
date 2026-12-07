@@ -1,0 +1,26 @@
+import ProvableZdr.Llama2c.Certificates.ChatCode.Block
+import ProvableZdr.Llama2c.Img.Fn.wctomb.Instrs
+
+namespace ProvableZdr.Llama2c.Certificates.ChatCode.Tables.Wctomb
+open ProvableZdr.Llama2c ProvableZdr.Llama2c.Img ProvableZdr.Llama2c.Certificates.ChatCode.Block
+
+set_option maxRecDepth 16000
+set_option maxHeartbeats 3000000
+
+private theorem b0 : BlockCertificate "wctomb" 0 (Fn.wctomb.instrs_b0 place_wctomb) := by
+  chat_stack_block [0, 0] ends chat_neutral_edge 4
+
+private theorem b1 : BlockCertificate "wctomb" 1 (Fn.wctomb.instrs_b1 place_wctomb) := by
+  chat_stack_block [0, 8, 8] ends chat_call_edge 55 Fn.wctomb.t_b1 place_wctomb slots 59
+
+private theorem b2 : BlockCertificate "wctomb" 2 (Fn.wctomb.instrs_b2 place_wctomb) := by
+  chat_stack_block [8, 0] ends chat_return_edge 55 Fn.wctomb.t_b2 place_wctomb slots 58
+
+private theorem b3 : BlockCertificate "wctomb" 3 (Fn.wctomb.instrs_b3 place_wctomb) := by
+  chat_stack_block [0, 0] ends chat_return_edge 4 Fn.wctomb.t_b3 place_wctomb slots 58
+
+/-- All generated blocks of `wctomb`, in the order used by its image certificate. -/
+theorem checked : Sequence "wctomb" 0 Fn.wctomb.instrs_from0 :=
+  .cons b0 (.cons b1 (.cons b2 (.cons b3 (.nil))))
+
+end ProvableZdr.Llama2c.Certificates.ChatCode.Tables.Wctomb

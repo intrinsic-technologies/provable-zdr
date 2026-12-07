@@ -1,0 +1,7 @@
+{
+  "file": "rfc9180-a3-1.json",
+  "what": "RFC 9180 Appendix A.3.1: DHKEM(P-256, HKDF-SHA256), HKDF-SHA256, AES-128-GCM, base mode (mode 0). The six encryptions printed in the RFC (sequence numbers 0, 1, 2, 4, 255, 256) and the three exports.",
+  "source_1": {"url": "https://www.rfc-editor.org/rfc/rfc9180.txt", "sha256": "f45a8b7c30231b26d668b1e8168074e5ab514b174d656b67e859895117f1f8f6", "section": "A.3.1"},
+  "source_2": {"url": "https://raw.githubusercontent.com/cfrg/draft-irtf-cfrg-hpke/5f503c564da00b0687b3de75f1dfbdfc4079ad31/test-vectors.json", "git_blob_sha1": "514dd8bbcc4339f99ad9cf527007523f94668582", "git_blob_sha1_from": "GitHub contents API for cfrg/draft-irtf-cfrg-hpke test-vectors.json; recomputed locally with git hash-object", "sha256": "61fc662f01996cd06d713dacf5e133167bd309a1f329442d53f1e21a47b3ede6"},
+  "extraction": "The JSON entry with mode 0, kem_id 16, kdf_id 1, aead_id 1 was taken from source_2 and every field (info, ikmE, pkEm, skEm, ikmR, pkRm, skRm, enc, shared_secret, key_schedule_context, secret, key, base_nonce, exporter_secret, the six ciphertexts and the three exported values) was checked equal to the text of RFC 9180 A.3.1 (source_1)."
+}

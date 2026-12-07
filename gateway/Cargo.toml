@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = ["crates/nsm-cbor"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98.1"
+license = "UNLICENSED"
+publish = false
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+lto = true
+codegen-units = 1
+debug = false
+strip = true
+incremental = false
+
+[profile.dev]
+panic = "abort"

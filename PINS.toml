@@ -1,0 +1,44 @@
+# Every external input, pinned. Changing a pin changes the release.
+[toolchains]
+rust = "1.98.1"
+lean = "leanprover/lean4:v4.36.0"
+
+[lean]
+# The four Lake packages of proofs/lake-manifest.json.
+x86 = { git = "https://github.com/intrinsic-technologies/lean-x86", tag = "v0.0.4", rev = "3f0a58e4d157fb94abdcda73b0acdf35d4295d87" }
+linux-user = { git = "https://github.com/intrinsic-technologies/lean-linux-user", tag = "v0.0.4", rev = "35730c3c6798c383787c7e48b7e858c53d10b7e8" }
+x86proofs = { git = "https://github.com/intrinsic-technologies/lean-x86-proofs", tag = "v0.0.4.0", rev = "d001dfdccf7ec9796f25786ab7c11114dff9c747" }
+linux-user-proofs = { git = "https://github.com/intrinsic-technologies/lean-linux-user-proofs", tag = "v0.0.4.0", rev = "073851103041486a4e524de3392a64412fc2aa6d" }
+
+[model]
+llama2c = { git = "https://github.com/karpathy/llama2.c.git", rev = "350e04fe35433e6d2941dce5a1f53308f87058eb" }
+
+[kernel]
+linux = "6.18.57"
+tarball = { url = "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.57.tar.xz", sha256 = "5bd9acdc82ec5efc3790ae840e5aaa40dfde7efff261cf6dde902dc570acf98c" }
+# linux-6.18.57.tar.sign: Greg Kroah-Hartman; sha256sums.asc: kernel.org checksum autosigner.
+tarball-signer = "647F28654894E3BD457199BE38DBBDC86092693E"
+sha256sums-signer = "B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1"
+config = "image/kernel/zdr.config + gate.config + nitro.config (gate) or qemu.config (gate-qemu), with allnoconfig and KCONFIG_ALLCONFIG; cmdline image/kernel/cmdline.gate + nitro-mmio.cmdline (gate) or qemu-mmio.cmdline (gate-qemu)"
+cmdline-gate-sha256 = "85f390e64892fc13a83aec085fed6869e736447e917d515b7764120ddce23308"
+# Both make calls run with RUSTC=false PAHOLE=false, and CONFIG_INITRAMFS_SOURCE is the fixed object-tree path
+# usr/zdr-initramfs.cpio, so the final .config depends on the variant only. The committed
+# references (SHA-384 below) are image/kernel/configs/VARIANT.config.
+configs-sha384 = { gate = "ffa9a433662c4331b76c5e878a975c32557193a2b7c0cea2a93f601ea136d461f1eb70d04750e6286308076a2ea954d7", gate-qemu = "943353cca30ffefc5d283551f2dcf2fa728fd69a49eda06a535bec8ba116e40f96a114b425c47eafdc2a414ec41fbe92", zdr = "e32b562945bf38d8f3d86ecea2053bd3330c2d85bab56422431a1a8ec7e1e77398bdd49e877f3ed176dee3417678f44f", zdr-dbg = "4ea94ebb5a3fefd70ee979af972d73fba3f07ac84f2ce3cea1743755de97b4fa05d7744dbe3ed22791d11fdc65c6b670", zdr-qemu = "20a75562180e89116e4bb48307ca0b7b4d1cdc41a774e44054872fdc7ab7ac3d7bb10a60d5a461e54630e17147d242e0", zdr-qemu-dbg = "7bffb1ed41ee892ee4c947f90de0f224d89d8fa068ec363ca7d8f64e5ae23a78b43a5d5b0c2db86d915cd57b716094f5" }
+build-env = { KBUILD_BUILD_TIMESTAMP = "Thu Jan  1 00:00:00 UTC 1970", KBUILD_BUILD_USER = "zdr", KBUILD_BUILD_HOST = "zdr-build", KBUILD_BUILD_VERSION = "1", SOURCE_DATE_EPOCH = "0" }
+toolchain = "gcc 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1), GNU ld 2.42, gzip 1.12: an Ubuntu 24.04 host with these versions and the pinned builder zdr-audit-builder:r1 (image/builder/versions.env) give the same bzImages byte for byte"
+
+[enclave]
+# EIF builder and library (image/eif/pin.env). main @ 2026-11-19 (0.9.0, unreleased): folds header
+# flags into PCR0 and makes KMS optional; classic EIFs (flags 0) measure as under v0.8.1.
+eif_build = { git = "https://github.com/aws/aws-nitro-enclaves-image-format.git", rev = "5bf1c75115160429a9e1a7575336f77e5808c79a", lock = "image/eif/eif_build.Cargo.lock" }
+eif-build-time = "1970-01-01T00:00:00+00:00"
+# Launch on AWS only (not used locally); main == v1.5.3.
+nitro-cli = { git = "https://github.com/aws/aws-nitro-enclaves-cli.git", tag = "v1.5.3", rev = "536dca352e130e23bb39b6227753c91ad702048d" }
+# Local stand-in (image/qemu/versions.env, built by image/qemu/build.sh in Docker).
+qemu = { version = "11.1.3", url = "https://download.qemu.org/qemu-11.1.3.tar.xz", sha256 = "5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22", signer = "CEACC9E15534EBABB82D3FA03353C9CEF108B584" }
+vhost-device-vsock = { git = "https://github.com/rust-vmm/vhost-device.git", tag = "vhost-device-vsock-v0.3.0", rev = "4fe41e353a005b1b7163f3f38efde3523f3b160c", patch = "image/qemu/patches/vhost-device-vsock-parent-cid3.patch" }
+qemu-image-base = "ubuntu@sha256:68ee22004a9109b44973313b02ff7b1de250f1de0f5ecb628d73f579aaff33ac"
+qemu-image-apt-snapshot = "20261120T000000Z"
+# Local image id as built by image/qemu/build.sh on the build host (not a registry digest).
+qemu-image = { tag = "zdr-qemu:11.1.3-vdv0.3.0-r1", id = "sha256:b309b26daaea7ff6ae5ce67aab6c6c21211cdc28fda263d90677754e25aeba95" }

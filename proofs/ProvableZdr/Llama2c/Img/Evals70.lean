@@ -1,0 +1,68 @@
+/- Generated Lean; do not edit by hand. -/
+
+import LinuxUserProofs.Lift.Eval
+import ProvableZdr.Llama2c.Img.Fn.forward
+import X86Proofs.Lift.Generated.Values.Add
+import X86Proofs.Lift.Generated.Values.Call
+import X86Proofs.Lift.Generated.Values.Cmp
+import X86Proofs.Lift.Generated.Values.Mov
+import X86Proofs.Lift.Generated.Values.MovLoad
+import X86Proofs.Lift.Generated.Values.MovStore
+import X86Proofs.Lift.Generated.Values.Nop
+
+namespace ProvableZdr.Llama2c.Img
+
+open X86 X86.Machine X86.UserProcess X86Proofs X86Proofs.CFG X86Proofs.Lift X86Proofs.VM LinuxUserProofs
+
+namespace Fn.forward
+
+section Steps
+
+variable (cm : CodeMap) (mem : LinuxUser.KernelData)
+
+attribute [local cfg_eval] movR64M64Effect_components addR64Imm8Effect_components
+  addR64R64Effect_components cmpR64R64Effect_components nopEffect_components
+  addMImm8Effect_components movR32M32LowEffect_components cmpMREffect_components
+  movR32M32Effect_components movR32R32Effect_components movR64R64Effect_components
+  movM32R32Effect_components pushEffect_components
+
+theorem_by b95_eval (π : Placement) (v : CFG.Values Value Reg.count) :
+    (b95 π).eval (dialect cm) v mem = _ := by
+  cfg_eval
+  lift_evaluated
+  cfg_name_stores
+  rfl
+
+theorem_by b96_eval (π : Placement) (v : CFG.Values Value Reg.count) :
+    (b96 π).eval (dialect cm) v mem = _ := by
+  cfg_eval
+  lift_evaluated
+  cfg_name_stores
+  rfl
+
+theorem_by b97_eval (π : Placement) (v : CFG.Values Value Reg.count) :
+    (b97 π).eval (dialect cm) v mem = _ := by
+  cfg_eval
+  lift_evaluated
+  cfg_name_stores
+  rfl
+
+theorem_by b98_eval (π : Placement) (v : CFG.Values Value Reg.count) :
+    (b98 π).eval (dialect cm) v mem = _ := by
+  cfg_eval
+  lift_evaluated
+  cfg_name_stores
+  rfl
+
+theorem_by b99_eval (π : Placement) (v : CFG.Values Value Reg.count) :
+    (b99 π).eval (dialect cm) v mem = _ := by
+  cfg_eval
+  lift_evaluated
+  cfg_name_stores
+  rfl
+
+end Steps
+
+end Fn.forward
+
+end ProvableZdr.Llama2c.Img

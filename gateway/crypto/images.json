@@ -1,0 +1,82 @@
+{
+  "revision": "vendored",
+  "images": [
+    {
+      "crate": "p256",
+      "version": "0.14.0",
+      "sections": {
+        "text": {
+          "address": "0x100000",
+          "size": 118431,
+          "sha256": "5d4a0fee74ba2f829f755f80d424b90bd557b59905ee89757f8fc3c0f4913a68"
+        },
+        "rodata": {
+          "address": "0x200000",
+          "size": 17816,
+          "sha256": "9ecda251bd682c988574014f29f06716ba63ec262475722e71ecd14ec70bdf3c"
+        },
+        "bss": {
+          "address": "0x300000",
+          "size": 69632,
+          "sha256": "b5822048397cfb7e72443fbe3f37fb07bbd0b397c11177cfd71cf768d44e924a"
+        }
+      },
+      "entries": {
+        "p256_secret_key_from_bytes": "0x1019f0",
+        "p256_secret_key_public_key": "0x101d10",
+        "p256_public_key_from_sec1_bytes": "0x1017d0",
+        "p256_ecdh_diffie_hellman": "0x1067c0"
+      }
+    },
+    {
+      "crate": "hkdf",
+      "version": "0.13.0",
+      "sections": {
+        "text": {
+          "address": "0x20000000",
+          "size": 115149,
+          "sha256": "344e8698c0b0f00fca03ce5a08c3a441f74ad57f4dd1ccc510bbae9bc6a87e86"
+        },
+        "rodata": {
+          "address": "0x21000000",
+          "size": 4968,
+          "sha256": "bca996ff2cc96ddea5c627251b1d1dde8221482d6b398e1ce5a23b27001f7461"
+        },
+        "bss": {
+          "address": "0x22000000",
+          "size": 4096,
+          "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+        }
+      },
+      "entries": {
+        "hkdf_sha256_extract": "0x20001420",
+        "hkdf_sha256_expand": "0x20001220"
+      }
+    },
+    {
+      "crate": "aes-gcm",
+      "version": "0.11.1",
+      "sections": {
+        "text": {
+          "address": "0x30000000",
+          "size": 43695,
+          "sha256": "0ae37801164a52ce1974835054b0b68d608881718b10106c742a926189db10d3"
+        },
+        "rodata": {
+          "address": "0x31000000",
+          "size": 4688,
+          "sha256": "71b2dd31b33451306aea3432b355b916d707c8f2976960abf1280ff6721ee611"
+        },
+        "bss": {
+          "address": "0x32000000",
+          "size": 4096,
+          "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+        }
+      },
+      "entries": {
+        "aes128gcm_encrypt_in_place": "0x30001380",
+        "aes128gcm_decrypt_in_place": "0x30001240"
+      }
+    }
+  ]
+}

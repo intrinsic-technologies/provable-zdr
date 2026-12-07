@@ -1,0 +1,20 @@
+[package]
+name = "zdr-relay"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.98"
+description = "provable-zdr parent relay: minimal HTTP/1.1 <-> ZG1 frames on the gate's one stream (README.md section 10)"
+license = "UNLICENSED"
+publish = false
+
+[features]
+test-hooks = []
+
+[dependencies]
+# AF_VSOCK socket(2), bind(2), accept4(2) and sockaddr_vm; see DEPENDENCIES.md.
+libc = "0.2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+# panic stays "unwind": gate.rs joins the LOAD reader thread and turns its panic into an error.
